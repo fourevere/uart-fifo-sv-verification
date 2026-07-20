@@ -1,0 +1,21 @@
+# Vivado
+*.jou
+*.log
+*.str
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+.Xil/
+*.xpr
+
+# Simulation
+*.wdb
+*.vcd
+*.wlf
+xsim.dir/
+
+# OS
+Thumbs.db
+.DS_Store
