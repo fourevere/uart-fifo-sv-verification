@@ -107,13 +107,12 @@ class monitor;
             tr = new();
             tr.rx = uart_fifo_vif.rx;
             tr.tx = uart_fifo_vif.tx;
-            //#(BAUD_PERIOD);   여긴가?
+            // start bit(1 bit) + 반 bit를 대기하여 각 데이터 bit의 중앙에서 샘플링
             #(BAUD_PERIOD + BAUD_PERIOD / 2);
             for (int i = 0; i < 8; i++) begin
                 tr.compare_data[i] = uart_fifo_vif.tx;
                 #(BAUD_PERIOD);
             end
-            //#(BAUD_PERIOD);   여긴가? 둘중하나인듯
 
             mon2scb_mailbox.put(tr);
             //tr.debug_print("MON");

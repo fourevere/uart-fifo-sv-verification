@@ -97,7 +97,7 @@ class driver;
             #1;
             fifo_vif.push = 1;
             fifo_vif.push_data = tr.push_data;
-            fifo_vif.pop = 0;  //굳이 드라이브하는 시점은 아님.
+            fifo_vif.pop = 0;
             ->event_gen_next;
         end
     endtask
@@ -229,7 +229,7 @@ class environment;
             drv.push_only(run_count);
         join
         $display("[ENV] push only test end");
-        #10;  //full인식못해서 주는 딜레이
+        #10;  // 마지막 push 반영(full flag 갱신) 대기
         if (fifo_vif.full) $display("PASS : push only test");
         else $display("FAIL: push only test");
         #20;
@@ -241,8 +241,8 @@ class environment;
         
         $display("[ENV] pop only test end");
         #10;  
-        if (fifo_vif.empty) $display("PASS : empty only test");
-        else $display("FAIL: empty only test");
+        if (fifo_vif.empty) $display("PASS : pop only test");
+        else $display("FAIL: pop only test");
         #20;
 
         fork

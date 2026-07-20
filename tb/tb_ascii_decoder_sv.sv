@@ -51,7 +51,7 @@ class transaction;
     }
 
     function void debug_print(string tag);
-        $display("%t : [%s] in=0x%02h char=0x%02h printable=%0d DRLTSCM=%0d%0d%0d%0d%0d%0d%0d%0d",
+        $display("%t : [%s] in=0x%02h char=0x%02h printable=%0d UDRLTSCM=%0d%0d%0d%0d%0d%0d%0d%0d",
                  $time, tag, i_ascii_decoder, ascii_char, printable,
                  signal_U, signal_D, signal_R, signal_L, signal_T, signal_S, signal_C, signal_M);
     endfunction

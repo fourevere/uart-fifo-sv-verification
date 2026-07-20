@@ -149,7 +149,7 @@ module uart_tx (
     output       tx_busy,
     output       tx         // 전송된 결과.
 );
-    // 5개의 state 지정
+    // 4개의 state 지정
     parameter IDLE = 0, START = 1, DATA = 2, STOP = 3;
     parameter BIT_CNT = 7;  // 전송하고자 하는 데이터의 (비트 - 1)
 
@@ -271,21 +271,20 @@ module baud_tick_gen (
     input      rst,
     output reg o_b_tick
 );
-    //이정도는 눈감고도 해야함
     //baud tick 9600bps (hz) tick gen
     parameter F_COUNT = 100_000_000 / (9600 * 16);
     parameter WIDTH = $clog2(F_COUNT) - 1;
-    reg [WIDTH:0] conuter_reg;
+    reg [WIDTH:0] counter_reg;
 
     always @(posedge clk, posedge rst) begin
         if (rst) begin
-            conuter_reg <= 0;
+            counter_reg <= 0;
             o_b_tick    <= 1'b0;
         end else begin
             //period 9600hz
-            conuter_reg <= conuter_reg + 1;  //상승때마다 1증가
-            if (conuter_reg == F_COUNT - 1) begin
-                conuter_reg <= 0;
+            counter_reg <= counter_reg + 1;  //상승때마다 1증가
+            if (counter_reg == F_COUNT - 1) begin
+                counter_reg <= 0;
                 o_b_tick <= 1;
             end else begin
                 o_b_tick <= 1'b0;

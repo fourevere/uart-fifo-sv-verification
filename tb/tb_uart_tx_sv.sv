@@ -103,8 +103,10 @@ class monitor;
             tr.tx_busy = uart_tx_vif.tx_busy;
             tr.tx_data = uart_tx_vif.tx_data;
             
-            repeat(17) @(posedge uart_tx_vif.b_tick); //16틱 이하로 줄경우 타이밍이 맞지않아 fail을 출력하게됨. 
-            //기계 피셜 startbit를 지날려고 넣는거라고함.
+            // start bit 구간(16틱)을 지나 첫 데이터 bit 구간에 진입한 뒤 샘플링한다.
+            // DUT와 monitor가 동일한 b_tick을 공유하므로 bit 구간 내 어느 시점에서
+            // 읽어도 값은 안정적이다. (16틱 이하로 줄이면 start bit 구간에서 샘플링되어 fail)
+            repeat(17) @(posedge uart_tx_vif.b_tick);
 
             for (int i = 0; i < 8; i++) begin
                 tr.compare_data[i] = uart_tx_vif.tx;
