@@ -110,7 +110,7 @@ empty 상태에서 pop 비교를 수행하면 유효하지 않은 `pop_data`가 
 │   ├── tb_uart_ascii_pipeline_sv.sv  #   Pipeline 통합 검증
 │   └── tb_uart_fifo_loopback.sv      #   Loopback end-to-end 검증
 └── docs/
-    ├── Final_Report.pdf              # 완료 보고서 (16p)
+    ├── Final_Report.pdf              # 완료 보고서
     ├── Presentation.pptx             # 발표자료
     └── daily-logs/                   # 일일 개발 일지 (2026-05-12 ~ 05-18)
 ```
@@ -129,34 +129,3 @@ Vivado에서 `rtl/`을 Design Sources, `tb/`를 Simulation Sources로 추가한 
 
 → 이 개선 방향들은 후속 프로젝트 [spi-uvm-verification](https://github.com/fourevere/spi-uvm-verification)에서 UVM 방법론과 Functional Coverage 100% 달성으로 실제 구현되었습니다.
 
----
-
-## 정오표 (Errata)
-
-프로젝트 종료 후 산출물을 재검토하면서 발견한 문서 오류를 기록합니다. `docs/`의 보고서·발표자료 원본(PDF/PPTX)은 제출 당시 상태를 보존하며, 코드의 해당 오류는 저장소에서 수정했습니다.
-
-**발표자료 (docs/Presentation.pptx)**
-
-- 3장: "**비동기 FIFO** 제어 로직" → 본 설계는 단일 클럭 **동기식 FIFO**입니다. 비동기(dual-clock) FIFO가 아닙니다.
-- 5장 (uart_rx 구조도): 다이어그램은 generator → gen2scb_mailbox로 그려져 있으나, 실제 코드는 **driver가** 프레임 전송 완료 후 `gen2scb_mailbox`에 expected 값을 전달합니다 (TX/ASCII TB는 다이어그램과 동일하게 generator가 전달).
-- 13장 (FIFO random 결과 "total 100 / Pass 43 / Fail 0"): scoreboard는 **pop이 발생한 트랜잭션만** pass/fail 판정하고 push-only 샘플은 판정 대상이 아니므로 total ≠ pass+fail 입니다. 미판정 57건은 실패가 아닙니다.
-- 16·18장: 다이어그램의 모듈명 `tb_uart_loopback_sv`, `tb_uart_fifo_ascii_sv`는 실제 모듈명 `tb_uart_fifo_loopback`, `tb_uart_ascii_pipeline_sv`와 다릅니다.
-- 20·21장: UART TX 트러블슈팅 로그의 "\*\*SRAM IP Verification\*\*" 배너는 이전 실습의 출력 문자열이 남은 것으로, 최종 코드는 "UART_TX Verification"을 출력합니다.
-- 2장 목차에 Loopback/Pipeline 섹션(16~19장)이 누락되어 있습니다.
-
-**완료 보고서 (docs/Final_Report.pdf)**
-
-- Troubleshooting 1의 "bit 중앙에서 샘플링하도록 조정"은 Loopback TB(monitor가 1.5 BAUD_PERIOD 대기 후 bit 중앙 샘플링)에 해당합니다. UART TX 단위 TB는 start bit 통과 직후(데이터 bit 구간 초입) 샘플링하는 방식이며, DUT와 동일한 b_tick을 공유하므로 bit 구간 내에서는 안정적으로 동작합니다.
-- 결론의 "100% 검증 완료" 표현: 본 프로젝트는 functional coverage를 수집하지 않았으므로(7.2절에서 향후 과제로 명시) 정량적 100%가 아닌 "계획한 검증 항목 전체 PASS"를 의미합니다.
-
-**코드 (저장소에서 수정 완료)**
-
-- `baud_tick_gen`의 `conuter_reg` 오타 → `counter_reg`
-- FIFO pop-only 테스트 결과 메시지 "empty only test" → "pop only test"
-- ASCII TB 디버그 로그 라벨 "DRLTSCM"(7글자) → "UDRLTSCM"(8개 신호와 일치)
-- 시행착오 과정의 사적인 주석 정리 및 샘플링 타이밍 근거 주석 보강
-
-**알려진 한계 (코드 유지)**
-
-- `uart_rx`의 STOP state 조기 탈출 조건(`(b_tick_cnt_reg>16)&&(!rx)`)은 stop bit 중 다음 start bit가 겹치는 경우를 위한 것이나, 이 경로에서 프레임 정렬이 어긋날 수 있는 corner는 검증 시나리오에 포함되지 않았습니다.
-- scoreboard의 `fifo_que[$:16]` bound는 17개까지 저장 가능한 off-by-one이지만, DUT full flag가 16개 초과 push를 차단하므로 실제 영향은 없습니다.
